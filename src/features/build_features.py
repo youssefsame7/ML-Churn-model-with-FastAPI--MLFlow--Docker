@@ -38,7 +38,7 @@ def _map_binary_series(s: pd.Series) -> pd.Series:
     return s
 
 
-def build_features(df: pd.DataFrame, target: str = "Churn") -> pd.DataFrame:
+def build_features(df: pd.DataFrame, target_column: str = "Churn") -> pd.DataFrame:
     """
     apply all feature engineering pipline
     that transforms the raw customer data into
