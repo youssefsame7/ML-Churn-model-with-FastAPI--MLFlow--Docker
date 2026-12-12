@@ -49,7 +49,9 @@ def build_features(df: pd.DataFrame, target_column: str = "Churn") -> pd.DataFra
     print(f" feature engineering on {df.shape[1]} columns...")
 
     # feature types
-    cat_cols = [c for c in df.select_dtypes(include=["object"]).columns if c != target]
+    cat_cols = [
+        c for c in df.select_dtypes(include=["object"]).columns if c != target_column
+    ]
     num_cols = df.select_dtypes(include=["int64", "float64"]).columns.tolist()
 
     print(f" Found {len(cat_cols)} categorical and {len(num_cols)} numeric columns")
