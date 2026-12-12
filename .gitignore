@@ -1,0 +1,21 @@
+@"
+# Virtual Environments
+.venv/
+venv/
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]
+
+# MLflow artifacts & database
+mlruns/
+mlflow.db
+
+# Datasets
+data/raw/
+data/processed/
+*.csv
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+"@ | Out-File -FilePath .gitignore -Encoding utf8
