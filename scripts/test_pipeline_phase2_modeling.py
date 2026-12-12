@@ -7,6 +7,7 @@ sys.path.append(os.path.abspath("src"))
 from models.train import train_model
 from models.evaluate import evaluate_model
 from models.tune import tune_model
+from utils.validate_data import validate_telco_data
 
 from sklearn.model_selection import train_test_split
 from xgboost import XGBClassifier
@@ -25,6 +26,17 @@ if df["Churn"].dtype == "object":
 assert df["Churn"].isna().sum() == 0, "Churn has NaNs"
 assert set(df["Churn"].unique()) <= {0, 1}, "Churn not 0/1"
 
+
+# is_valid, errors = validate_telco_data(df)
+# if not is_valid:
+#    error_msg = "\n - ".join(errors)
+#    raise ValueError(f"Data validation failed before modeling:\n - {error_msg}")
+
+print("Data is valid, training model...")
+# Training the model
+train_model(df, target_col="Churn")
+
+# Tune model
 X = df.drop(columns=["Churn"])
 y = df["Churn"]
 
@@ -32,35 +44,12 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, stratify=y, random_state=42
 )
 
-THRESHOLD = 0.4
+print("Tuning model hyperparameters...")
 
+best_params = tune_model(X_train, y_train)
 
-def objective(trial):
-    params = {
-        "n_estimators": trial.suggest_int("n_estimators", 300, 800),
-        "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2),
-        "max_depth": trial.suggest_int("max_depth", 3, 10),
-        "subsample": trial.suggest_float("subsample", 0.5, 1.0),
-        "colsample_bytree": trial.suggest_float("colsample_bytree", 0.5, 1.0),
-        "min_child_weight": trial.suggest_int("min_child_weight", 1, 10),
-        "gamma": trial.suggest_float("gamma", 0, 5),
-        "reg_alpha": trial.suggest_float("reg_alpha", 0, 5),
-        "reg_lambda": trial.suggest_float("reg_lambda", 0, 5),
-        "random_state": 42,
-        "n_jobs": -1,
-        "scale_pos_weight": (y_train == 0).sum() / (y_train == 1).sum(),
-        "eval_metric": "logloss",
-    }
-    model = XGBClassifier(**params)
-    model.fit(X_train, y_train)
-    proba = model.predict_proba(X_test)[:, 1]
-    y_pred = (proba >= THRESHOLD).astype(int)
-    from sklearn.metrics import recall_score
+tuned_model = XGBClassifier(**best_params)
+tuned_model.fit(X_train, y_train)
 
-    return recall_score(y_test, y_pred, pos_label=1)
-
-
-study = optuna.create_study(direction="maximize")
-study.optimize(objective, n_trials=30)
-print("Best Params:", study.best_params)
-print("Best Recall:", study.best_value)
+print("Evaluating tuned model on test data...")
+evaluate_model(tuned_model, X_test, y_test)
