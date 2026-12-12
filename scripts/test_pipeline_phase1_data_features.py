@@ -35,6 +35,10 @@ def main():
     print(f"Data after feature engineering. Shape: {df_features.shape}")
     print(df_features.head(3))
 
+    # 4. Save the processed data for future use
+    processed_data_path = "D:\\ML Churn model with FastAPI, MLFlow, Docker, & AWS\\data\\processed\\telco_churn_processed.csv"
+    df_features.to_csv(processed_data_path, index=False)
+
     print("\n✅ Phase 1 pipeline completed successfully!")
 
 

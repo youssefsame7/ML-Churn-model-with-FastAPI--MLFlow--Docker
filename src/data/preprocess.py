@@ -22,9 +22,8 @@ def preprocess_data(df: pd.DataFrame, target_column: str = "Churn") -> pd.DataFr
     df.columns = df.columns.str.strip()
 
     # drop id column
-    for col in ["CustomerID", "customerID", "customer_id"]:
-        if col in df.columns:
-            df.drop(columns=[col])
+    if "customerID" in df.columns:
+        df = df.drop(columns=["customerID"])
 
     # fix total charges column
     if "TotalCharges" in df.columns:

@@ -99,5 +99,8 @@ def build_features(df: pd.DataFrame, target_column: str = "Churn") -> pd.DataFra
             # Fill any NaN values with 0 and convert to int
             df[c] = df[c].fillna(0).astype(int)
 
+    booleans = df.select_dtypes(include="bool").columns
+    df[booleans] = df[booleans].astype("int")
+
     print(f" Feature engineering complete: {df.shape[1]} final features")
     return df
