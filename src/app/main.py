@@ -46,6 +46,7 @@ class CustomerData(BaseModel):
 
     # Demographics
     gender: str  # "Male" or "Female"
+    SeniorCitizen: int  # 0 or 1 - is senior citizen
     Partner: str  # "Yes" or "No" - has partner
     Dependents: str  # "Yes" or "No" - has dependents
 
@@ -103,6 +104,7 @@ def get_prediction(data: CustomerData):
 # === GRADIO WEB INTERFACE ===
 def gradio_interface(
     gender,
+    SeniorCitizen,
     Partner,
     Dependents,
     PhoneService,
@@ -134,6 +136,7 @@ def gradio_interface(
     # Construct data dictionary matching CustomerData schema
     data = {
         "gender": gender,
+        "SeniorCitizen": int(SeniorCitizen),
         "Partner": Partner,
         "Dependents": Dependents,
         "PhoneService": PhoneService,
@@ -165,6 +168,7 @@ demo = gr.Interface(
     inputs=[
         # Demographics section
         gr.Dropdown(["Male", "Female"], label="Gender", value="Male"),
+        gr.Dropdown([0, 1], label="Senior Citizen (1 = yes)", value=0),
         gr.Dropdown(["Yes", "No"], label="Partner", value="No"),
         gr.Dropdown(["Yes", "No"], label="Dependents", value="No"),
         # Phone services section
@@ -231,6 +235,7 @@ demo = gr.Interface(
         # High churn risk example
         [
             "Female",
+            0,
             "No",
             "No",
             "Yes",
@@ -252,6 +257,7 @@ demo = gr.Interface(
         # Low churn risk example
         [
             "Male",
+            0,
             "Yes",
             "Yes",
             "Yes",
