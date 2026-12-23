@@ -9,8 +9,8 @@ import time
 import argparse
 import pandas as pd
 import mlflow
+import mlflow.xgboost
 import mlflow.sklearn
-from posthog import project_root
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     classification_report,
@@ -105,7 +105,7 @@ def main(args):
 
         # Apply feature engineering transformations
         df_enc = build_features(
-            df, target_col=target
+            df, target_column=target
         )  # Binary encoding + one-hot encoding
 
         # IMPORTANT: Convert boolean columns to integers for XGBoost compatibility
@@ -189,6 +189,7 @@ def main(args):
         # === Train Model and Track Training Time ===
         t0 = time.time()
         model.fit(X_train, y_train)
+        model.save_model(os.path.join(artifacts_dir, "model.json"))
         train_time = time.time() - t0
         mlflow.log_metric("train_time", train_time)  # Track training performance
         print(f"✅ Model trained in {train_time:.2f} seconds")
@@ -232,7 +233,7 @@ def main(args):
         # === STAGE 7: Model Serialization and Logging ===
         print("💾 Saving model to MLflow...")
         # ESSENTIAL: Log model in MLflow's standard format for serving
-        mlflow.sklearn.log_model(
+        mlflow.xgboost.log_model(
             model,
             artifact_path="model",  # This creates a 'model/' folder in MLflow run artifacts
         )
