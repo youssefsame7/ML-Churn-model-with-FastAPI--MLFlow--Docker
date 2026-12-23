@@ -272,11 +272,8 @@ if __name__ == "__main__":
     main(args)
 
 """
-# Use this below to run the pipeline:
-
-python .\scripts\run_pipeline.py `
-  --input ".\data\raw\WA_Fn-UseC_-Telco-Customer-Churn.csv" `
-  --target Churn `
-  --mlflow_uri "sqlite:///mlflow.db"
+# Run the pipeline from the project root:
+# python scripts/run_pipeline.py --input data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv --mlflow_uri sqlite:///mlflow.db
+# python -m uvicorn src.app.main:app --reload
 
 """
