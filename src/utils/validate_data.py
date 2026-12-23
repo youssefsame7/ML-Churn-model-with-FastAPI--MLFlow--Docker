@@ -1,5 +1,6 @@
 import great_expectations as gx
 from typing import Tuple, List
+import pandas as pd
 
 
 def validate_telco_data(df) -> Tuple[bool, List[str]]:
@@ -11,7 +12,7 @@ def validate_telco_data(df) -> Tuple[bool, List[str]]:
     """
 
     print("Validating data...")
-
+    df = df.assign(TotalCharges=pd.to_numeric(df["TotalCharges"], errors="coerce"))
     # Create an ephemeral GX 1.0+ context and pandas batch
     context = gx.get_context(mode="ephemeral")
     data_source = context.data_sources.add_pandas("pandas_source")
