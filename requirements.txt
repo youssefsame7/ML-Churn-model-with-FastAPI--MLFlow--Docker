@@ -11,3 +11,6 @@ great-expectations
 pytest
 seaborn
 statsmodels
+xgboost
+gradio
+optuna

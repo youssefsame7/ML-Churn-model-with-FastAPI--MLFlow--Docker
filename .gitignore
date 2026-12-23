@@ -1,4 +1,3 @@
-@"
 # Virtual Environments
 .venv/
 venv/
@@ -18,4 +17,3 @@ data/processed/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
-"@ | Out-File -FilePath .gitignore -Encoding utf8
